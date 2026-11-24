@@ -1,0 +1,9 @@
+com\clothingstore\database\DatabaseManager.class
+com\clothingstore\model\User.class
+model\Product.class
+com\clothingstore\model\Manager.class
+model\SaleItem.class
+model\Customer.class
+com\clothingstore\model\Employee.class
+ClothingStoreManagementSystem.class
+model\Sale.class

@@ -4,11 +4,17 @@
  */
 package com.clothingstore.gui;
 
+import com.clothingstore.util.ImageUtils;
+import com.clothingstore.util.UIStyle;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import javax.swing.BorderFactory;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -17,93 +23,177 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import util.UIStyle;
 
 /**
  *
  * @author dell
  */
 public class LoginFrame extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(LoginFrame.class.getName());
-
-    /**
-     * Creates new form LoginFrame
-     */
-    
-    
-    private JTextField usernameField;
-    private JPasswordField passwordField;
-    private JButton loginButton;
    
-    
+     // DESIGN SETTINGS
 
-      public LoginFrame() {
+    private static final int CARD_WIDTH = 500;
+    private static final int CARD_HEIGHT = 600;
+    private static final int CARD_PADDING = 25;
 
-        // Window Settings
+    private static final int LOGO_SIZE = 120;
+
+    private static final int FIELD_WIDTH = 400;
+    private static final int FIELD_HEIGHT = 48;
+
+    private static final int BUTTON_WIDTH = 220;
+    private static final int BUTTON_HEIGHT = 48;
+
+
+    // CONSTRUCTOR
+
+    public LoginFrame() {
+
         setTitle("Clothing Store - Login");
-        setSize(500, 420);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(false);
 
-        // Main Panel
-        JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(UIStyle.BACKGROUND);
-        mainPanel.setLayout(new GridBagLayout());
-
-        // Login Card
-        JPanel card = new JPanel();
-        card.setBackground(UIStyle.WHITE);
-        card.setPreferredSize(new Dimension(350, 320));
-
-        card.setLayout(new GridLayout(7, 1, 10, 8));
-
-        card.setBorder(
-            BorderFactory.createEmptyBorder(25, 30, 25, 30)
+        setSize(
+                UIStyle.WINDOW_WIDTH,
+                UIStyle.WINDOW_HEIGHT
         );
 
-        // Title
-        JLabel title = new JLabel("Clothing Store");
-        UIStyle.styleTitle(title);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JLabel subtitle = new JLabel("Management System");
-        subtitle.setFont(UIStyle.NORMAL_FONT);
-        subtitle.setHorizontalAlignment(SwingConstants.CENTER);
+        setLocationRelativeTo(null);
 
-        // Username
+        setResizable(false);
+
+
+        // MAIN PANEL
+
+        JPanel mainPanel = new JPanel(new GridBagLayout());
+
+        mainPanel.setBackground(UIStyle.BACKGROUND);
+
+
+        // LOGIN CARD
+
+        LoginCard loginCard = new LoginCard(
+                CARD_WIDTH,
+                CARD_HEIGHT,
+                CARD_PADDING
+        );
+
+
+        // LOGO
+
+        JLabel logoLabel = ImageUtils.createImage(
+                "logo.jpg",
+                LOGO_SIZE,
+                LOGO_SIZE,
+                SwingConstants.CENTER,
+                SwingConstants.CENTER
+        );
+
+
+        // TITLE
+
+        JLabel titleLabel = new JLabel("Clothing Store");
+
+        UIStyle.styleTitle(titleLabel);
+
+
+        // SUBTITLE
+
+        JLabel subtitleLabel = new JLabel("Management System");
+
+        subtitleLabel.setFont(UIStyle.NORMAL_FONT);
+
+
+        // USERNAME
+
         JLabel usernameLabel = new JLabel("Username:");
-        usernameLabel.setFont(UIStyle.LABEL_FONT);
 
-        usernameField = new JTextField();
+        UIStyle.styleLabel(usernameLabel);
+
+        JTextField usernameField = new JTextField();
+
         UIStyle.styleTextField(usernameField);
 
-        // Password
-        JLabel passwordLabel = new JLabel("Password:");
-        passwordLabel.setFont(UIStyle.LABEL_FONT);
+        usernameField.setPreferredSize(
+                new Dimension(FIELD_WIDTH, FIELD_HEIGHT)
+        );
 
-        passwordField = new JPasswordField();
+        usernameField.setMaximumSize(
+                new Dimension(FIELD_WIDTH, FIELD_HEIGHT)
+        );
+
+
+        // PASSWORD
+
+        JLabel passwordLabel = new JLabel("Password:");
+
+        UIStyle.styleLabel(passwordLabel);
+
+        JPasswordField passwordField = new JPasswordField();
+
         UIStyle.stylePasswordField(passwordField);
 
-        // Login Button
-        loginButton = new JButton("LOGIN");
+        passwordField.setPreferredSize(
+                new Dimension(FIELD_WIDTH, FIELD_HEIGHT)
+        );
+
+        passwordField.setMaximumSize(
+                new Dimension(FIELD_WIDTH, FIELD_HEIGHT)
+        );
+
+
+        // LOGIN BUTTON
+
+        JButton loginButton = new JButton("LOGIN");
+
         UIStyle.styleButton(loginButton);
 
-        // Add Components
-        card.add(title);
-        card.add(subtitle);
-        card.add(usernameLabel);
-        card.add(usernameField);
-        card.add(passwordLabel);
-        card.add(passwordField);
-        card.add(loginButton);
+        loginButton.setPreferredSize(
+                new Dimension(BUTTON_WIDTH, BUTTON_HEIGHT)
+        );
 
-        mainPanel.add(card);
+        loginButton.setMaximumSize(
+                new Dimension(BUTTON_WIDTH, BUTTON_HEIGHT)
+        );
+
+
+        // ADD COMPONENTS
+
+        loginCard.addItem(logoLabel, 0);
+
+        loginCard.addItem(titleLabel, 10);
+
+        loginCard.addItem(subtitleLabel, 5);
+
+        loginCard.addItem(usernameLabel, 25);
+
+        loginCard.addItem(usernameField, 8);
+
+        loginCard.addItem(passwordLabel, 15);
+
+        loginCard.addItem(passwordField, 8);
+
+        loginCard.addItem(loginButton, 25);
+
+
+        // CENTER LOGIN CARD
+
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        gbc.insets = new Insets(0, 0, 0, 0);
+
+        mainPanel.add(loginCard, gbc);
 
         add(mainPanel);
     }
-    
-    
+
+
+   
 
     /**
      * This method is called from within the constructor to initialize the form.

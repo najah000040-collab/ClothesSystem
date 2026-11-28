@@ -1,7 +1,8 @@
 com\clothingstore\database\DatabaseManager.class
+com\clothingstore\gui\LoginCard.class
 com\clothingstore\gui\MainFrame.class
 model\SaleItem.class
-util\UIStyle.class
+com\clothingstore\util\UIStyle.class
 com\clothingstore\database\CustomerDAO.class
 com\clothingstore\model\Employee.class
 ClothingStoreManagementSystem.class
@@ -15,3 +16,4 @@ com\clothingstore\gui\LoginFrame.class
 com\clothingstore\model\Manager.class
 model\Customer.class
 com\clothingstore\database\ProductDAO.class
+com\clothingstore\util\ImageUtils.class

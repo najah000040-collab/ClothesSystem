@@ -4,6 +4,7 @@ com\clothingstore\interfaces\Printable.class
 model\Product.class
 com\clothingstore\model\Manager.class
 model\SaleItem.class
+com\clothingstore\database\CustomerDAO.class
 model\Customer.class
 com\clothingstore\database\ProductDAO.class
 com\clothingstore\model\Employee.class

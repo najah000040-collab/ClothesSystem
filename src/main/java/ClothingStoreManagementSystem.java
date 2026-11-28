@@ -45,7 +45,7 @@ public class ClothingStoreManagementSystem {
         double total = item.getSubtotal();
 
         // Create Sale
-       Sale sale = new Sale(0, customer, total, java.time.LocalDate.now());
+        Sale sale = new Sale(0, customer, total, java.time.LocalDate.now());
 
         // Add Sale
         saleDAO.addSale(sale, items);

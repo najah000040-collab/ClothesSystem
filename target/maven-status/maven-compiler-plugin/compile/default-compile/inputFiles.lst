@@ -3,6 +3,9 @@ C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothing
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\DatabaseManager.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\ProductDAO.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\SaleDAO.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\UserDAO.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\LoginFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\MainFrame.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\interfaces\Printable.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\Customer.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\Employee.java
@@ -11,3 +14,4 @@ C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothing
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\Sale.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\SaleItem.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\User.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\util\UIStyle.java

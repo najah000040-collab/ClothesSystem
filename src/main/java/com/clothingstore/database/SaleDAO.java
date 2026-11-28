@@ -124,6 +124,13 @@ public class SaleDAO {
                         rs.getDouble("total"),
                         rs.getDate("sale_date").toLocalDate()
                 );
+                
+                
+                
+                
+                
+                
+                
 
                 sales.add(sale);
             }

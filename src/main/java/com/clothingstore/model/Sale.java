@@ -11,12 +11,12 @@ public class Sale implements Printable {
     private double total;
     private LocalDate date;
 
-    public Sale(int id, Customer customer, double total, LocalDate toLocalDate) {
-        this.id = id;
-        this.customer = customer;
-        this.total = total;
-        this.date = LocalDate.now();
-    }
+   public Sale(int id, Customer customer, double total, LocalDate date) {
+    this.id = id;
+    this.customer = customer;
+    this.total = total;
+    this.date = date;
+}
 
     public int getId() {
         return id;

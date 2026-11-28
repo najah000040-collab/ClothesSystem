@@ -1,0 +1,50 @@
+
+package com.clothingstore.database;
+
+import com.clothingstore.model.User;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class UserDAO {
+
+    public User login(String username, String password) {
+
+        String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, username);
+            ps.setString(2, password);
+
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                int id = rs.getInt("id");
+                String user = rs.getString("username");
+                String pass = rs.getString("password");
+                String role = rs.getString("role");
+
+                if (role.equalsIgnoreCase("ADMIN")) {
+                    return new com.clothingstore.model.Manager(
+                        id, user, pass, user
+                    );
+                }
+
+                if (role.equalsIgnoreCase("EMPLOYEE")) {
+                    return new com.clothingstore.model.Employee(
+                        id, user, pass, user
+                    );
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Login Error: " + e.getMessage());
+        }
+
+        return null;
+    }
+}

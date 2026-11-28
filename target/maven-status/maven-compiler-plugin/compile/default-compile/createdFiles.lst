@@ -1,13 +1,17 @@
 com\clothingstore\database\DatabaseManager.class
+com\clothingstore\gui\MainFrame.class
 model\SaleItem.class
+util\UIStyle.class
 com\clothingstore\database\CustomerDAO.class
 com\clothingstore\model\Employee.class
 ClothingStoreManagementSystem.class
+com\clothingstore\database\UserDAO.class
 model\Sale.class
 com\clothingstore\database\SaleDAO.class
 com\clothingstore\model\User.class
 com\clothingstore\interfaces\Printable.class
 model\Product.class
+com\clothingstore\gui\LoginFrame.class
 com\clothingstore\model\Manager.class
 model\Customer.class
 com\clothingstore\database\ProductDAO.class

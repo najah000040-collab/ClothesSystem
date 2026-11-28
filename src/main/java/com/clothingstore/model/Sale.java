@@ -11,7 +11,7 @@ public class Sale implements Printable {
     private double total;
     private LocalDate date;
 
-    public Sale(int id, Customer customer, double total) {
+    public Sale(int id, Customer customer, double total, LocalDate toLocalDate) {
         this.id = id;
         this.customer = customer;
         this.total = total;

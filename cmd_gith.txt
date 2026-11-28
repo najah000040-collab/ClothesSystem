@@ -12,3 +12,19 @@ git push -u origin main
 git remote add origin https://github.com/najah000040-collab/clothesStore40.git
 git branch -M main
 git push -u origin main
+
+
+
+
+#to update and return at point in repo 
+
+git reset --hard HASH
+git push --force origin main
+
+
+
+#to update local 
+
+
+git fetch origin
+git reset --hard origin/main

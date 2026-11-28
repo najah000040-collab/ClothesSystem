@@ -8,14 +8,6 @@ import javax.swing.*;
 import javax.swing.table.JTableHeader;
 
 public class UIStyle {
-    
-    public static final int WINDOW_WIDTH = 800;
-    public static final int WINDOW_HEIGHT = 800;
-
-    // COMMON SPACING
-    public static final int PADDING = 20;
-    public static final int COMPONENT_GAP = 10;
-    
 
     // 1. Application Colors
     

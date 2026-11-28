@@ -1,22 +1,25 @@
 
-import com.clothingstore.database.DatabaseManager;
-import java.sql.Connection;
-import java.sql.SQLException;
+import com.clothingstore.database.ProductDAO;
+import model.Product;
+
+
 
 public class ClothingStoreManagementSystem {
 
     public static void main(String[] args) {
 
-        try {
-            Connection con = DatabaseManager.getConnection();
+          ProductDAO dao = new ProductDAO();
 
-            System.out.println("Database Connected Successfully!");
+    // Delete Product
+    dao.deleteProduct(1);
 
-            con.close();
+    // Display Products
+    for (Product p : dao.getAllProducts()) {
 
-        } catch (SQLException e) {
-            System.out.println("Connection Failed!");
-            System.out.println(e.getMessage());
-        }
+        System.out.println("ID: " + p.getId());
+        System.out.println("Name: " + p.getName());
+        System.out.println("Price: " + p.getPrice());
+        System.out.println("Quantity: " + p.getQuantity());
     }
+    }   
 }

@@ -5,8 +5,13 @@ C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothing
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\SaleDAO.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\database\UserDAO.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\AdminFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\CustomersFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\DashboardFrame.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\LoginFrame.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\MainFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\ProductsFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\SalesFrame.java
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\gui\UsersFrame.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\interfaces\Printable.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\Customer.java
 C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\com\clothingstore\model\Employee.java

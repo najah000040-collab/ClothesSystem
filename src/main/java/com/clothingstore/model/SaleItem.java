@@ -1,5 +1,5 @@
 
-package model;
+package com.clothingstore.model;
 
 public class SaleItem {
 

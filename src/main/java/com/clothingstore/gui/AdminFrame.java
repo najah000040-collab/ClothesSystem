@@ -103,16 +103,12 @@ public class AdminFrame extends JFrame {
                 BorderFactory.createEmptyBorder(15, 25, 15, 25)
         );
 
-        JLabel title = new JLabel(
-                "CLOTHING STORE"
-        );
+        JLabel title = new JLabel("CLOTHING STORE");
 
         title.setFont(TITLE_FONT);
         title.setForeground(WHITE);
 
-        JLabel user = new JLabel(
-                "Administrator: " + username
-        );
+        JLabel user = new JLabel("Administrator: " + username);
 
         user.setFont(NORMAL_FONT);
         user.setForeground(WHITE);
@@ -159,8 +155,9 @@ public class AdminFrame extends JFrame {
 
         menuTitle.setForeground(MUTED);
 
+        // Menu Buttons
         JButton dashboardButton =
-                createMenuButton("Dashboard", true);
+                createMenuButton("Dashboard", false);
 
         JButton productsButton =
                 createMenuButton("Products", false);
@@ -200,30 +197,99 @@ public class AdminFrame extends JFrame {
 
         logoutPanel.add(logoutButton, BorderLayout.CENTER);
 
-        // Actions
-        dashboardButton.addActionListener(e ->
-                showMessage("Dashboard")
-        );
+        // ==============================
+        // ACTIONS
+        // ==============================
 
-        productsButton.addActionListener(e ->
-                showMessage("Products")
-        );
+        dashboardButton.addActionListener(e -> {
 
-        customersButton.addActionListener(e ->
-                showMessage("Customers")
-        );
+            selectMenuButton(
+                    dashboardButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
 
-        salesButton.addActionListener(e ->
-                showMessage("Sales")
-        );
+            new DashboardFrame().setVisible(true);
+        });
 
-        usersButton.addActionListener(e ->
-                showMessage("Users")
-        );
+        productsButton.addActionListener(e -> {
 
-        reportsButton.addActionListener(e ->
-                showMessage("Reports")
-        );
+            selectMenuButton(
+                    productsButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
+
+            new ProductsFrame().setVisible(true);
+        });
+
+        customersButton.addActionListener(e -> {
+
+            selectMenuButton(
+                    customersButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
+
+            new CustomersFrame().setVisible(true);
+        });
+
+        salesButton.addActionListener(e -> {
+
+            selectMenuButton(
+                    salesButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
+
+            new SalesFrame().setVisible(true);
+        });
+
+        usersButton.addActionListener(e -> {
+
+            selectMenuButton(
+                    usersButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
+
+            new UsersFrame().setVisible(true);
+        });
+
+        reportsButton.addActionListener(e -> {
+
+            selectMenuButton(
+                    reportsButton,
+                    dashboardButton,
+                    productsButton,
+                    customersButton,
+                    salesButton,
+                    usersButton,
+                    reportsButton
+            );
+
+            showMessage("Reports");
+        });
 
         logoutButton.addActionListener(e -> logout());
 
@@ -231,6 +297,24 @@ public class AdminFrame extends JFrame {
         sidebar.add(logoutPanel, BorderLayout.SOUTH);
 
         return sidebar;
+    }
+
+    // ==============================
+    // SELECT MENU BUTTON
+    // ==============================
+
+    private void selectMenuButton(
+            JButton selectedButton,
+            JButton... buttons) {
+
+        for (JButton button : buttons) {
+
+            button.setBackground(WHITE);
+            button.setForeground(TEXT);
+        }
+
+        selectedButton.setBackground(PRIMARY);
+        selectedButton.setForeground(WHITE);
     }
 
     // ==============================
@@ -419,7 +503,9 @@ public class AdminFrame extends JFrame {
         content.add(titleLabel, BorderLayout.NORTH);
         content.add(descriptionLabel, BorderLayout.CENTER);
 
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel bottom = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 0, 0)
+        );
 
         bottom.setBackground(WHITE);
         bottom.add(categoryLabel);
@@ -499,17 +585,17 @@ public class AdminFrame extends JFrame {
             new LoginFrame().setVisible(true);
         }
     }
-    
-    
-    
-public static void main(String[] args) {
 
-    java.awt.EventQueue.invokeLater(() -> {
+    // ==============================
+    // MAIN
+    // ==============================
 
-        new AdminFrame("Admin").setVisible(true);
+    public static void main(String[] args) {
 
-    });
-}
+        java.awt.EventQueue.invokeLater(() -> {
 
-    
+            new AdminFrame("Admin").setVisible(true);
+
+        });
+    }
 }

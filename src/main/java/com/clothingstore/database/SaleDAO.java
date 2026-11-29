@@ -1,10 +1,9 @@
 
 package com.clothingstore.database;
 
-import model.Sale;
-import model.SaleItem;
-import model.Customer;
-import model.Product;
+import com.clothingstore.model.Sale;
+import com.clothingstore.model.SaleItem;
+import com.clothingstore.model.Product;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -12,17 +11,18 @@ import java.util.List;
 
 public class SaleDAO {
 
-    // 1. Add New Sale
-    public void addSale(Sale sale, List<SaleItem> items) {
+    // Add New Sale
+    public boolean addSale(Sale sale, List<SaleItem> items) {
 
         String saleSQL =
-                "INSERT INTO sales (customer_id, total, sale_date) VALUES (?, ?, ?)";
+                "INSERT INTO sales (total, sale_date) VALUES (?, ?)";
 
         String itemSQL =
                 "INSERT INTO sale_items (sale_id, product_id, quantity) VALUES (?, ?, ?)";
 
         String stockSQL =
-                "UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?";
+                "UPDATE products SET quantity = quantity - ? " +
+                "WHERE id = ? AND quantity >= ?";
 
         try (Connection con = DatabaseManager.getConnection()) {
 
@@ -33,144 +33,145 @@ public class SaleDAO {
                 int saleId;
 
                 // Insert Sale
-                try (PreparedStatement pst =
-                        con.prepareStatement(saleSQL, Statement.RETURN_GENERATED_KEYS)) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        saleSQL, Statement.RETURN_GENERATED_KEYS)) {
 
-                    pst.setInt(1, sale.getCustomer().getId());
-                    pst.setDouble(2, sale.getTotal());
-                    pst.setDate(3, Date.valueOf(sale.getDate()));
+                    ps.setDouble(1, sale.getTotal());
+                    ps.setDate(2, Date.valueOf(sale.getDate()));
 
-                    pst.executeUpdate();
+                    ps.executeUpdate();
 
-                    try (ResultSet rs = pst.getGeneratedKeys()) {
-                        if (rs.next()) {
-                            saleId = rs.getInt(1);
-                        } else {
-                            throw new SQLException("Sale ID not found!");
+                    try (ResultSet rs = ps.getGeneratedKeys()) {
+
+                        if (!rs.next()) {
+                            throw new SQLException("Sale ID not generated");
                         }
+
+                        saleId = rs.getInt(1);
                     }
                 }
 
                 // Insert Sale Items and Update Stock
-                try (PreparedStatement itemPst = con.prepareStatement(itemSQL);
-                     PreparedStatement stockPst = con.prepareStatement(stockSQL)) {
+                for (SaleItem item : items) {
 
-                    for (SaleItem item : items) {
+                    if (item.getQuantity() <= 0) {
+                        throw new SQLException("Invalid quantity");
+                    }
 
-                        int quantity = item.getQuantity();
-                        int productId = item.getProduct().getId();
+                    try (PreparedStatement ps = con.prepareStatement(stockSQL)) {
 
-                        if (quantity <= 0) {
-                            throw new SQLException("Invalid quantity!");
+                        ps.setInt(1, item.getQuantity());
+                        ps.setInt(2, item.getProduct().getId());
+                        ps.setInt(3, item.getQuantity());
+
+                        if (ps.executeUpdate() == 0) {
+                            throw new SQLException("Insufficient stock");
                         }
+                    }
 
-                        stockPst.setInt(1, quantity);
-                        stockPst.setInt(2, productId);
-                        stockPst.setInt(3, quantity);
+                    try (PreparedStatement ps = con.prepareStatement(itemSQL)) {
 
-                        int updated = stockPst.executeUpdate();
+                        ps.setInt(1, saleId);
+                        ps.setInt(2, item.getProduct().getId());
+                        ps.setInt(3, item.getQuantity());
 
-                        if (updated == 0) {
-                            throw new SQLException("Insufficient stock for product ID: " + productId);
-                        }
-
-                        itemPst.setInt(1, saleId);
-                        itemPst.setInt(2, productId);
-                        itemPst.setInt(3, quantity);
-
-                        itemPst.executeUpdate();
+                        ps.executeUpdate();
                     }
                 }
 
                 con.commit();
-
-                System.out.println("Sale Added Successfully!");
+                return true;
 
             } catch (SQLException e) {
+
                 con.rollback();
-                throw e;
+                System.out.println("Sale Error: " + e.getMessage());
+                e.printStackTrace();
+
+                return false;
+
+            } finally {
+                con.setAutoCommit(true);
             }
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Database Error: " + e.getMessage());
+            e.printStackTrace();
+
+            return false;
         }
     }
 
-    // 2. Get All Sales
+    // Get All Sales
     public List<Sale> getAllSales() {
 
         List<Sale> sales = new ArrayList<>();
 
-        String sql = "SELECT s.id, s.total, s.sale_date, " +
-                     "c.id AS customer_id, c.name, c.phone " +
-                     "FROM sales s " +
-                     "JOIN customers c ON s.customer_id = c.id";
+        String sql =
+                "SELECT id, total, sale_date " +
+                "FROM sales ORDER BY id DESC";
 
         try (Connection con = DatabaseManager.getConnection();
-             PreparedStatement pst = con.prepareStatement(sql);
-             ResultSet rs = pst.executeQuery()) {
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
 
-                Customer customer = new Customer(
-                        rs.getInt("customer_id"),
-                        rs.getString("name"),
-                        rs.getString("phone")
-                );
-
                 Sale sale = new Sale(
                         rs.getInt("id"),
-                        customer,
                         rs.getDouble("total"),
                         rs.getDate("sale_date").toLocalDate()
                 );
-                
-                
-                
-                
-                
-                
-                
 
                 sales.add(sale);
             }
 
+            System.out.println("Sales Loaded: " + sales.size());
+
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Get Sales Error: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return sales;
     }
 
-    // 3. Get Sale Details
+    // Get Sale Details
     public List<SaleItem> getSaleDetails(int saleId) {
 
         List<SaleItem> items = new ArrayList<>();
 
-        String sql = "SELECT si.quantity, p.id, p.name, p.price, p.quantity " +
-                     "FROM sale_items si " +
-                     "JOIN products p ON si.product_id = p.id " +
-                     "WHERE si.sale_id = ?";
+        String sql =
+                "SELECT si.quantity AS sold_quantity, " +
+                "p.id AS product_id, " +
+                "p.name AS product_name, " +
+                "p.price AS product_price, " +
+                "p.quantity AS stock_quantity " +
+                "FROM sale_items si " +
+                "JOIN products p ON si.product_id = p.id " +
+                "WHERE si.sale_id = ?";
 
         try (Connection con = DatabaseManager.getConnection();
-             PreparedStatement pst = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
 
-            pst.setInt(1, saleId);
+            ps.setInt(1, saleId);
 
-            try (ResultSet rs = pst.executeQuery()) {
+            try (ResultSet rs = ps.executeQuery()) {
 
                 while (rs.next()) {
 
                     Product product = new Product(
-                            rs.getInt("id"),
-                            rs.getString("name"),
-                            rs.getDouble("price"),
-                            rs.getInt("quantity")
+                            rs.getInt("product_id"),
+                            rs.getString("product_name"),
+                            rs.getDouble("product_price"),
+                            rs.getInt("stock_quantity")
                     );
 
                     SaleItem item = new SaleItem(
                             product,
-                            rs.getInt("quantity")
+                            rs.getInt("sold_quantity")
                     );
 
                     items.add(item);
@@ -178,7 +179,9 @@ public class SaleDAO {
             }
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Get Sale Details Error: " + e.getMessage());
+            e.printStackTrace();
         }
 
         return items;

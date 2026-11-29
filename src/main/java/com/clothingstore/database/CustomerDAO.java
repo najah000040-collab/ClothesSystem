@@ -1,15 +1,20 @@
 
 package com.clothingstore.database;
 
-import model.Customer;
-import java.sql.*;
+import com.clothingstore.model.Customer;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class CustomerDAO {
 
     // Add Customer
-    public void addCustomer(String name, String phone) {
+    public boolean addCustomer(String name, String phone) {
 
         String sql = "INSERT INTO customers (name, phone) VALUES (?, ?)";
 
@@ -19,12 +24,12 @@ public class CustomerDAO {
             pst.setString(1, name);
             pst.setString(2, phone);
 
-            pst.executeUpdate();
-
-            System.out.println("Customer Added Successfully!");
+            return pst.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Error adding customer: " + e.getMessage());
+            return false;
         }
     }
 
@@ -41,26 +46,25 @@ public class CustomerDAO {
 
             while (rs.next()) {
 
-                Customer c = new Customer(
+                Customer customer = new Customer(
                     rs.getInt("id"),
                     rs.getString("name"),
                     rs.getString("phone")
                 );
 
-                customers.add(c);
+                customers.add(customer);
             }
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Error retrieving customers: " + e.getMessage());
         }
 
         return customers;
     }
-    
-    
-    
+
     // Update Customer
-    public void updateCustomer(int id, String name, String phone) {
+    public boolean updateCustomer(int id, String name, String phone) {
 
         String sql = "UPDATE customers SET name=?, phone=? WHERE id=?";
 
@@ -71,17 +75,17 @@ public class CustomerDAO {
             pst.setString(2, phone);
             pst.setInt(3, id);
 
-            pst.executeUpdate();
-
-            System.out.println("Customer Updated Successfully!");
+            return pst.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Error updating customer: " + e.getMessage());
+            return false;
         }
     }
 
     // Delete Customer
-    public void deleteCustomer(int id) {
+    public boolean deleteCustomer(int id) {
 
         String sql = "DELETE FROM customers WHERE id=?";
 
@@ -90,15 +94,12 @@ public class CustomerDAO {
 
             pst.setInt(1, id);
 
-            pst.executeUpdate();
-
-            System.out.println("Customer Deleted Successfully!");
+            return pst.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            System.out.println("Error: " + e.getMessage());
+
+            System.out.println("Error deleting customer: " + e.getMessage());
+            return false;
         }
     }
-
-    
-    
 }

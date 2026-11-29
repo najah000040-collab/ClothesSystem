@@ -4,10 +4,10 @@ import com.clothingstore.database.ProductDAO;
 import com.clothingstore.database.SaleDAO;
 import java.util.ArrayList;
 import java.util.List;
-import model.Customer;
-import model.Product;
-import model.Sale;
-import model.SaleItem;
+import com.clothingstore.model.Customer;
+import com.clothingstore.model.Product;
+import com.clothingstore.model.Sale;
+import com.clothingstore.model.SaleItem;
 
 
 
@@ -45,7 +45,7 @@ public class ClothingStoreManagementSystem {
         double total = item.getSubtotal();
 
         // Create Sale
-        Sale sale = new Sale(0, customer, total, java.time.LocalDate.now());
+        Sale sale = new Sale(0, total, java.time.LocalDate.now());
 
         // Add Sale
         saleDAO.addSale(sale, items);

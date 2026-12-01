@@ -8,12 +8,14 @@ com\clothingstore\gui\ProductsFrame.class
 com\clothingstore\model\Employee.class
 ClothingStoreManagementSystem.class
 com\clothingstore\gui\AdminFrame.class
+com\clothingstore\gui\SaleDetailsFrame$1.class
 com\clothingstore\model\User.class
 com\clothingstore\model\Product.class
 com\clothingstore\gui\UsersFrame.class
 com\clothingstore\gui\NewSalePanel.class
 com\clothingstore\gui\ProductsFrame$1.class
 com\clothingstore\gui\NewSalePanel$1.class
+com\clothingstore\gui\SaleDetailsFrame.class
 com\clothingstore\gui\NewSalePanel$2.class
 com\clothingstore\gui\SalesFrame$2.class
 com\clothingstore\gui\SalesHistoryPanel.class

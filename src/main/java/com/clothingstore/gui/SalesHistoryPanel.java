@@ -33,7 +33,6 @@ public class SalesHistoryPanel extends JPanel {
     private JTable historyTable;
     private DefaultTableModel historyModel;
 
-
     private SaleDAO saleDAO;
 
     public SalesHistoryPanel() {
@@ -99,10 +98,38 @@ public class SalesHistoryPanel extends JPanel {
                 BorderFactory.createLineBorder(BORDER)
         );
 
+        // OPEN DETAILS WHEN CLICKING A ROW
+        historyTable.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+
+                int selectedRow = historyTable.getSelectedRow();
+
+                if (selectedRow != -1) {
+
+                    int saleId = Integer.parseInt(
+                            historyModel.getValueAt(
+                                    selectedRow, 0
+                            ).toString()
+                    );
+
+                    double saleTotal = Double.parseDouble(
+                            historyModel.getValueAt(
+                                    selectedRow, 2
+                            ).toString()
+                    );
+
+                    SaleDetailsFrame detailsFrame =
+                            new SaleDetailsFrame(saleId, saleTotal);
+
+                    detailsFrame.setVisible(true);
+                }
+            }
+        });
+
         add(headingPanel, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Load sales
         loadSales();
     }
 

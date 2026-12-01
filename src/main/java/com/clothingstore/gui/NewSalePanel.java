@@ -2,7 +2,10 @@
 package com.clothingstore.gui;
 
 import com.clothingstore.database.ProductDAO;
+import com.clothingstore.database.SaleDAO;
 import com.clothingstore.model.Product;
+import com.clothingstore.model.Sale;
+import com.clothingstore.model.SaleItem;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -10,7 +13,10 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -23,6 +29,7 @@ import javax.swing.JTable;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
@@ -48,7 +55,15 @@ public class NewSalePanel extends JPanel {
 
     private JLabel totalLabel;
 
+    private List<SaleItem> saleItems = new ArrayList<>();
+
+    private ProductDAO productDAO;
+    private SaleDAO saleDAO;
+
     public NewSalePanel() {
+
+        productDAO = new ProductDAO();
+        saleDAO = new SaleDAO();
 
         setLayout(new BorderLayout(0, 20));
         setBackground(BACKGROUND);
@@ -94,7 +109,6 @@ public class NewSalePanel extends JPanel {
                 new Dimension(220, 32)
         );
 
-        // Display placeholder text for null
         productComboBox.setRenderer(new DefaultListCellRenderer() {
 
             @Override
@@ -120,21 +134,44 @@ public class NewSalePanel extends JPanel {
             }
         });
 
-        // Load Products from Database
         loadProducts();
 
         JLabel quantityLabel = new JLabel("Quantity:");
 
+       
+        
         quantitySpinner = new JSpinner(
-                new SpinnerNumberModel(1, 1, 100, 1)
+        new SpinnerNumberModel(1, 1, 100, 1)
         );
+
+        JSpinner.NumberEditor editor =
+                new JSpinner.NumberEditor(quantitySpinner, "0");
+
+        java.text.DecimalFormat format = editor.getFormat();
+
+        format.setDecimalFormatSymbols(
+                java.text.DecimalFormatSymbols.getInstance(
+                        java.util.Locale.US
+                )
+        );
+
+        editor.getTextField().setLocale(java.util.Locale.US);
+
+        quantitySpinner.setEditor(editor);
 
         quantitySpinner.setPreferredSize(
                 new Dimension(70, 32)
         );
 
+        editor.getTextField().setValue(1);
+
+
+
+        
         JButton addButton = new JButton("Add to Invoice");
         styleActionButton(addButton);
+
+        addButton.addActionListener(e -> addProductToInvoice());
 
         selectionPanel.add(productLabel);
         selectionPanel.add(productComboBox);
@@ -190,6 +227,10 @@ public class NewSalePanel extends JPanel {
 
         styleActionButton(completeSaleButton);
 
+        completeSaleButton.addActionListener(
+                e -> completeSale()
+        );
+
         JPanel totalPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT)
         );
@@ -223,8 +264,6 @@ public class NewSalePanel extends JPanel {
 
         productComboBox.addItem(null);
 
-        ProductDAO productDAO = new ProductDAO();
-
         List<Product> products = productDAO.getAllProducts();
 
         for (Product product : products) {
@@ -235,6 +274,166 @@ public class NewSalePanel extends JPanel {
         }
 
         productComboBox.setSelectedIndex(0);
+    }
+
+    // ADD PRODUCT TO INVOICE
+    private void addProductToInvoice() {
+
+        Product selectedProduct =
+                (Product) productComboBox.getSelectedItem();
+
+        if (selectedProduct == null) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a product."
+            );
+
+            return;
+        }
+
+        int quantity = (int) quantitySpinner.getValue();
+
+        if (quantity > selectedProduct.getQuantity()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Not enough stock available."
+            );
+
+            return;
+        }
+
+        // Check if product already exists in invoice
+        for (SaleItem item : saleItems) {
+
+            if (item.getProduct().getId()
+                    == selectedProduct.getId()) {
+
+                int newQuantity = item.getQuantity() + quantity;
+
+                if (newQuantity > selectedProduct.getQuantity()) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Not enough stock available."
+                    );
+
+                    return;
+                }
+
+                // Replace old item with updated quantity
+                saleItems.remove(item);
+
+                saleItems.add(
+                        new SaleItem(selectedProduct, newQuantity)
+                );
+
+                updateInvoiceTable();
+                return;
+            }
+        }
+
+        saleItems.add(
+                new SaleItem(selectedProduct, quantity)
+        );
+
+        updateInvoiceTable();
+    }
+
+    // UPDATE INVOICE TABLE AND TOTAL
+    private void updateInvoiceTable() {
+
+        invoiceModel.setRowCount(0);
+
+        double total = 0;
+
+        for (SaleItem item : saleItems) {
+
+            double subtotal = item.getSubtotal();
+
+            total += subtotal;
+
+            invoiceModel.addRow(new Object[]{
+
+                item.getProduct().getName(),
+
+                item.getQuantity(),
+
+                String.format(
+                        Locale.US,
+                        "%.2f",
+                        item.getProduct().getPrice()
+                ),
+
+                String.format(
+                        Locale.US,
+                        "%.2f",
+                        subtotal
+                )
+            });
+        }
+
+        totalLabel.setText(
+                "Total: " +
+                String.format(Locale.US, "%.2f", total)
+        );
+    }
+
+    // COMPLETE SALE
+    private void completeSale() {
+
+        if (saleItems.isEmpty()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please add products to the invoice first."
+            );
+
+            return;
+        }
+
+        // Calculate total from invoice items
+        double total = 0;
+
+        for (SaleItem item : saleItems) {
+            total += item.getSubtotal();
+        }
+
+        Sale sale = new Sale(
+                0,
+                total,
+                LocalDate.now()
+        );
+
+        boolean success = saleDAO.addSale(sale, saleItems);
+
+        if (success) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Sale completed successfully!"
+            );
+
+            // Clear invoice
+            saleItems.clear();
+
+            updateInvoiceTable();
+
+            quantitySpinner.setValue(1);
+
+            // Reload products to get updated stock
+            loadProducts();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Failed to complete sale. Please check stock and try again.",
+                    "Sale Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     // BUTTON STYLE

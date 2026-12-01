@@ -16,32 +16,19 @@ import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.JComboBox;
-import javax.swing.SpinnerNumberModel;
-import javax.swing.JSpinner;
 import javax.swing.SwingConstants;
-import javax.swing.table.DefaultTableModel;
 
 public class EmployeeFrame extends JFrame {
 
-    // COLORS
     private final Color PRIMARY = new Color(30, 58, 95);
-    private final Color BACKGROUND = new Color(244, 246, 250);
     private final Color WHITE = Color.WHITE;
     private final Color TEXT = new Color(55, 65, 81);
     private final Color MUTED = new Color(125, 135, 150);
     private final Color BORDER = new Color(225, 230, 238);
     private final Color RED = new Color(190, 65, 65);
 
-    // FONTS
     private final Font TITLE_FONT =
             new Font("Arial", Font.BOLD, 22);
-
-    private final Font HEADING_FONT =
-            new Font("Arial", Font.BOLD, 25);
 
     private final Font NORMAL_FONT =
             new Font("Arial", Font.PLAIN, 14);
@@ -49,18 +36,16 @@ public class EmployeeFrame extends JFrame {
     private final Font MENU_FONT =
             new Font("Arial", Font.BOLD, 14);
 
-    // USER
     private String username;
 
-    // CARD LAYOUT
     private CardLayout cardLayout;
     private JPanel contentPanel;
 
-    // MENU BUTTONS
     private JButton newSaleButton;
     private JButton historyButton;
 
-    // CONSTRUCTOR
+    private SalesHistoryPanel historyPanel;
+
     public EmployeeFrame(String username) {
 
         this.username = username;
@@ -72,20 +57,20 @@ public class EmployeeFrame extends JFrame {
         setResizable(false);
 
         JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(BACKGROUND);
 
         JPanel header = createHeader();
         JPanel sidebar = createSidebar();
         JPanel footer = createFooter();
 
-        // Content with CardLayout
         cardLayout = new CardLayout();
-
         contentPanel = new JPanel(cardLayout);
-        contentPanel.setBackground(BACKGROUND);
 
-        contentPanel.add(createNewSalePage(), "NEW_SALE");
-        contentPanel.add(createSalesHistoryPage(), "HISTORY");
+        NewSalePanel newSalePanel = new NewSalePanel();
+
+        historyPanel = new SalesHistoryPanel();
+
+        contentPanel.add(newSalePanel, "NEW_SALE");
+        contentPanel.add(historyPanel, "HISTORY");
 
         mainPanel.add(header, BorderLayout.NORTH);
         mainPanel.add(sidebar, BorderLayout.WEST);
@@ -94,7 +79,6 @@ public class EmployeeFrame extends JFrame {
 
         add(mainPanel);
 
-        // Show New Sale when opening
         cardLayout.show(contentPanel, "NEW_SALE");
     }
 
@@ -111,12 +95,10 @@ public class EmployeeFrame extends JFrame {
         );
 
         JLabel title = new JLabel("CLOTHING STORE");
-
         title.setFont(TITLE_FONT);
         title.setForeground(WHITE);
 
         JLabel user = new JLabel("Employee: " + username);
-
         user.setFont(NORMAL_FONT);
         user.setForeground(WHITE);
 
@@ -151,7 +133,6 @@ public class EmployeeFrame extends JFrame {
         );
 
         JLabel menuTitle = new JLabel("MAIN MENU");
-
         menuTitle.setFont(new Font("Arial", Font.BOLD, 12));
         menuTitle.setForeground(MUTED);
 
@@ -162,9 +143,7 @@ public class EmployeeFrame extends JFrame {
         menuPanel.add(newSaleButton);
         menuPanel.add(historyButton);
 
-        // LOGOUT
         JPanel logoutPanel = new JPanel(new BorderLayout());
-
         logoutPanel.setBackground(WHITE);
 
         logoutPanel.setBorder(
@@ -176,8 +155,7 @@ public class EmployeeFrame extends JFrame {
 
         logoutPanel.add(logoutButton, BorderLayout.CENTER);
 
-        // BUTTON ACTIONS
-
+        // NEW SALE
         newSaleButton.addActionListener(e -> {
 
             selectMenuButton(newSaleButton);
@@ -185,9 +163,13 @@ public class EmployeeFrame extends JFrame {
             cardLayout.show(contentPanel, "NEW_SALE");
         });
 
+        // SALES HISTORY
         historyButton.addActionListener(e -> {
 
             selectMenuButton(historyButton);
+
+            // Load sales from database
+            historyPanel.loadSales();
 
             cardLayout.show(contentPanel, "HISTORY");
         });
@@ -219,7 +201,6 @@ public class EmployeeFrame extends JFrame {
         JButton button = new JButton(text);
 
         button.setFont(MENU_FONT);
-
         button.setHorizontalAlignment(SwingConstants.LEFT);
 
         button.setMargin(
@@ -243,236 +224,6 @@ public class EmployeeFrame extends JFrame {
         }
 
         return button;
-    }
-
-    // NEW SALE PAGE
-    private JPanel createNewSalePage() {
-
-        JPanel page = new JPanel(new BorderLayout(0, 20));
-
-        page.setBackground(BACKGROUND);
-
-        page.setBorder(
-                BorderFactory.createEmptyBorder(30, 30, 30, 30)
-        );
-
-        // HEADING
-        JPanel headingPanel = new JPanel(new BorderLayout(0, 8));
-        headingPanel.setBackground(BACKGROUND);
-
-        JLabel heading = new JLabel("New Sale");
-
-        heading.setFont(HEADING_FONT);
-        heading.setForeground(PRIMARY);
-
-        JLabel subtitle = new JLabel(
-                "Create a new sales invoice."
-        );
-
-        subtitle.setFont(NORMAL_FONT);
-        subtitle.setForeground(MUTED);
-
-        headingPanel.add(heading, BorderLayout.NORTH);
-        headingPanel.add(subtitle, BorderLayout.CENTER);
-
-        // PRODUCT SELECTION
-        JPanel selectionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-
-        selectionPanel.setBackground(WHITE);
-
-        selectionPanel.setBorder(
-                BorderFactory.createLineBorder(BORDER)
-        );
-
-        JLabel productLabel = new JLabel("Product:");
-
-        JComboBox<String> productComboBox =
-                new JComboBox<>();
-
-        productComboBox.addItem("Select Product");
-
-        productComboBox.setPreferredSize(new Dimension(220, 32));
-
-        JLabel quantityLabel = new JLabel("Quantity:");
-
-        JSpinner quantitySpinner = new JSpinner(
-                new SpinnerNumberModel(1, 1, 100, 1)
-        );
-
-        quantitySpinner.setPreferredSize(new Dimension(70, 32));
-
-        JButton addButton = new JButton("Add to Invoice");
-
-        styleActionButton(addButton);
-
-        selectionPanel.add(productLabel);
-        selectionPanel.add(productComboBox);
-        selectionPanel.add(quantityLabel);
-        selectionPanel.add(quantitySpinner);
-        selectionPanel.add(addButton);
-
-        // INVOICE TABLE
-        String[] columns = {
-            "Product",
-            "Quantity",
-            "Unit Price",
-            "Subtotal"
-        };
-
-        DefaultTableModel model = new DefaultTableModel(
-                columns, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        JTable invoiceTable = new JTable(model);
-
-        invoiceTable.setRowHeight(28);
-        invoiceTable.setFont(NORMAL_FONT);
-
-        invoiceTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 13)
-        );
-
-        JScrollPane scrollPane = new JScrollPane(invoiceTable);
-
-        scrollPane.setBorder(
-                BorderFactory.createLineBorder(BORDER)
-        );
-
-        // BOTTOM PANEL
-        JPanel bottomPanel = new JPanel(new BorderLayout());
-
-        bottomPanel.setBackground(BACKGROUND);
-
-        JLabel totalLabel = new JLabel("Total: 0.00");
-
-        totalLabel.setFont(
-                new Font("Arial", Font.BOLD, 20)
-        );
-
-        totalLabel.setForeground(PRIMARY);
-
-        JButton completeSaleButton =
-                new JButton("Complete Sale");
-
-        styleActionButton(completeSaleButton);
-
-        JPanel totalPanel = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT)
-        );
-
-        totalPanel.setBackground(BACKGROUND);
-
-        totalPanel.add(totalLabel);
-        totalPanel.add(completeSaleButton);
-
-        bottomPanel.add(totalPanel, BorderLayout.EAST);
-
-        // PAGE CONTENT
-        JPanel centerPanel = new JPanel(new BorderLayout(0, 15));
-
-        centerPanel.setBackground(BACKGROUND);
-
-        centerPanel.add(selectionPanel, BorderLayout.NORTH);
-        centerPanel.add(scrollPane, BorderLayout.CENTER);
-
-        page.add(headingPanel, BorderLayout.NORTH);
-        page.add(centerPanel, BorderLayout.CENTER);
-        page.add(bottomPanel, BorderLayout.SOUTH);
-
-        return page;
-    }
-
-    // SALES HISTORY PAGE
-    private JPanel createSalesHistoryPage() {
-
-        JPanel page = new JPanel(new BorderLayout(0, 20));
-
-        page.setBackground(BACKGROUND);
-
-        page.setBorder(
-                BorderFactory.createEmptyBorder(30, 30, 30, 30)
-        );
-
-        JLabel heading = new JLabel("Sales History");
-
-        heading.setFont(HEADING_FONT);
-        heading.setForeground(PRIMARY);
-
-        JLabel subtitle = new JLabel(
-                "View your previous sales."
-        );
-
-        subtitle.setFont(NORMAL_FONT);
-        subtitle.setForeground(MUTED);
-
-        JPanel headingPanel = new JPanel(new BorderLayout(0, 8));
-
-        headingPanel.setBackground(BACKGROUND);
-
-        headingPanel.add(heading, BorderLayout.NORTH);
-        headingPanel.add(subtitle, BorderLayout.CENTER);
-
-        String[] columns = {
-            "Sale ID",
-            "Date",
-            "Total"
-        };
-
-        DefaultTableModel model = new DefaultTableModel(
-                columns, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        JTable historyTable = new JTable(model);
-
-        historyTable.setRowHeight(28);
-        historyTable.setFont(NORMAL_FONT);
-
-        historyTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 13)
-        );
-
-        JScrollPane scrollPane = new JScrollPane(historyTable);
-
-        scrollPane.setBorder(
-                BorderFactory.createLineBorder(BORDER)
-        );
-
-        page.add(headingPanel, BorderLayout.NORTH);
-        page.add(scrollPane, BorderLayout.CENTER);
-
-        return page;
-    }
-
-    // ACTION BUTTON STYLE
-    private void styleActionButton(JButton button) {
-
-        button.setFont(
-                new Font("Arial", Font.BOLD, 13)
-        );
-
-        button.setBackground(PRIMARY);
-        button.setForeground(WHITE);
-
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-
-        button.setCursor(
-                new Cursor(Cursor.HAND_CURSOR)
-        );
-
-        button.setMargin(
-                new Insets(9, 15, 9, 15)
-        );
     }
 
     // FOOTER

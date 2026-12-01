@@ -1,0 +1,257 @@
+
+package com.clothingstore.gui;
+
+import com.clothingstore.database.ProductDAO;
+import com.clothingstore.model.Product;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+
+import java.util.List;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTable;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JList;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableModel;
+
+public class NewSalePanel extends JPanel {
+
+    private final Color PRIMARY = new Color(30, 58, 95);
+    private final Color BACKGROUND = new Color(244, 246, 250);
+    private final Color WHITE = Color.WHITE;
+    private final Color MUTED = new Color(125, 135, 150);
+    private final Color BORDER = new Color(225, 230, 238);
+
+    private final Font NORMAL_FONT =
+            new Font("Arial", Font.PLAIN, 14);
+
+    private final Font HEADING_FONT =
+            new Font("Arial", Font.BOLD, 25);
+
+    private JComboBox<Product> productComboBox;
+    private JSpinner quantitySpinner;
+
+    private JTable invoiceTable;
+    private DefaultTableModel invoiceModel;
+
+    private JLabel totalLabel;
+
+    public NewSalePanel() {
+
+        setLayout(new BorderLayout(0, 20));
+        setBackground(BACKGROUND);
+
+        setBorder(
+                BorderFactory.createEmptyBorder(30, 30, 30, 30)
+        );
+
+        // HEADING
+        JPanel headingPanel = new JPanel(new BorderLayout(0, 8));
+        headingPanel.setBackground(BACKGROUND);
+
+        JLabel heading = new JLabel("New Sale");
+        heading.setFont(HEADING_FONT);
+        heading.setForeground(PRIMARY);
+
+        JLabel subtitle = new JLabel(
+                "Create a new sales invoice."
+        );
+
+        subtitle.setFont(NORMAL_FONT);
+        subtitle.setForeground(MUTED);
+
+        headingPanel.add(heading, BorderLayout.NORTH);
+        headingPanel.add(subtitle, BorderLayout.CENTER);
+
+        // PRODUCT SELECTION
+        JPanel selectionPanel = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 10)
+        );
+
+        selectionPanel.setBackground(WHITE);
+
+        selectionPanel.setBorder(
+                BorderFactory.createLineBorder(BORDER)
+        );
+
+        JLabel productLabel = new JLabel("Product:");
+
+        productComboBox = new JComboBox<>();
+
+        productComboBox.setPreferredSize(
+                new Dimension(220, 32)
+        );
+
+        // Display placeholder text for null
+        productComboBox.setRenderer(new DefaultListCellRenderer() {
+
+            @Override
+            public java.awt.Component getListCellRendererComponent(
+                    JList<?> list,
+                    Object value,
+                    int index,
+                    boolean isSelected,
+                    boolean cellHasFocus) {
+
+                super.getListCellRendererComponent(
+                        list, value, index,
+                        isSelected, cellHasFocus
+                );
+
+                if (value == null) {
+                    setText("Select Product");
+                } else if (value instanceof Product) {
+                    setText(((Product) value).getName());
+                }
+
+                return this;
+            }
+        });
+
+        // Load Products from Database
+        loadProducts();
+
+        JLabel quantityLabel = new JLabel("Quantity:");
+
+        quantitySpinner = new JSpinner(
+                new SpinnerNumberModel(1, 1, 100, 1)
+        );
+
+        quantitySpinner.setPreferredSize(
+                new Dimension(70, 32)
+        );
+
+        JButton addButton = new JButton("Add to Invoice");
+        styleActionButton(addButton);
+
+        selectionPanel.add(productLabel);
+        selectionPanel.add(productComboBox);
+        selectionPanel.add(quantityLabel);
+        selectionPanel.add(quantitySpinner);
+        selectionPanel.add(addButton);
+
+        // INVOICE TABLE
+        String[] columns = {
+            "Product",
+            "Quantity",
+            "Unit Price",
+            "Subtotal"
+        };
+
+        invoiceModel = new DefaultTableModel(columns, 0) {
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        invoiceTable = new JTable(invoiceModel);
+
+        invoiceTable.setRowHeight(28);
+        invoiceTable.setFont(NORMAL_FONT);
+
+        invoiceTable.getTableHeader().setFont(
+                new Font("Arial", Font.BOLD, 13)
+        );
+
+        JScrollPane scrollPane = new JScrollPane(invoiceTable);
+
+        scrollPane.setBorder(
+                BorderFactory.createLineBorder(BORDER)
+        );
+
+        // BOTTOM PANEL
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(BACKGROUND);
+
+        totalLabel = new JLabel("Total: 0.00");
+
+        totalLabel.setFont(
+                new Font("Arial", Font.BOLD, 20)
+        );
+
+        totalLabel.setForeground(PRIMARY);
+
+        JButton completeSaleButton =
+                new JButton("Complete Sale");
+
+        styleActionButton(completeSaleButton);
+
+        JPanel totalPanel = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT)
+        );
+
+        totalPanel.setBackground(BACKGROUND);
+
+        totalPanel.add(totalLabel);
+        totalPanel.add(completeSaleButton);
+
+        bottomPanel.add(totalPanel, BorderLayout.EAST);
+
+        // CENTER
+        JPanel centerPanel = new JPanel(
+                new BorderLayout(0, 15)
+        );
+
+        centerPanel.setBackground(BACKGROUND);
+
+        centerPanel.add(selectionPanel, BorderLayout.NORTH);
+        centerPanel.add(scrollPane, BorderLayout.CENTER);
+
+        add(headingPanel, BorderLayout.NORTH);
+        add(centerPanel, BorderLayout.CENTER);
+        add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    // LOAD PRODUCTS
+    private void loadProducts() {
+
+        productComboBox.removeAllItems();
+
+        productComboBox.addItem(null);
+
+        ProductDAO productDAO = new ProductDAO();
+
+        List<Product> products = productDAO.getAllProducts();
+
+        for (Product product : products) {
+
+            if (product.getQuantity() > 0) {
+                productComboBox.addItem(product);
+            }
+        }
+
+        productComboBox.setSelectedIndex(0);
+    }
+
+    // BUTTON STYLE
+    private void styleActionButton(JButton button) {
+
+        button.setFont(
+                new Font("Arial", Font.BOLD, 13)
+        );
+
+        button.setBackground(PRIMARY);
+        button.setForeground(WHITE);
+
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+
+        button.setMargin(
+                new java.awt.Insets(9, 15, 9, 15)
+        );
+    }
+}

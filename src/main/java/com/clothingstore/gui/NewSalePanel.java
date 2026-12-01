@@ -49,6 +49,7 @@ public class NewSalePanel extends JPanel {
 
     private JComboBox<Product> productComboBox;
     private JSpinner quantitySpinner;
+    
 
     private JTable invoiceTable;
     private DefaultTableModel invoiceModel;
@@ -72,7 +73,6 @@ public class NewSalePanel extends JPanel {
                 BorderFactory.createEmptyBorder(30, 30, 30, 30)
         );
 
-        // HEADING
         JPanel headingPanel = new JPanel(new BorderLayout(0, 8));
         headingPanel.setBackground(BACKGROUND);
 
@@ -90,7 +90,7 @@ public class NewSalePanel extends JPanel {
         headingPanel.add(heading, BorderLayout.NORTH);
         headingPanel.add(subtitle, BorderLayout.CENTER);
 
-        // PRODUCT SELECTION
+       
         JPanel selectionPanel = new JPanel(
                 new FlowLayout(FlowLayout.LEFT, 10, 10)
         );
@@ -179,7 +179,7 @@ public class NewSalePanel extends JPanel {
         selectionPanel.add(quantitySpinner);
         selectionPanel.add(addButton);
 
-        // INVOICE TABLE
+    
         String[] columns = {
             "Product",
             "Quantity",
@@ -242,7 +242,6 @@ public class NewSalePanel extends JPanel {
 
         bottomPanel.add(totalPanel, BorderLayout.EAST);
 
-        // CENTER
         JPanel centerPanel = new JPanel(
                 new BorderLayout(0, 15)
         );
@@ -257,7 +256,7 @@ public class NewSalePanel extends JPanel {
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    // LOAD PRODUCTS
+    
     private void loadProducts() {
 
         productComboBox.removeAllItems();
@@ -276,7 +275,7 @@ public class NewSalePanel extends JPanel {
         productComboBox.setSelectedIndex(0);
     }
 
-    // ADD PRODUCT TO INVOICE
+   
     private void addProductToInvoice() {
 
         Product selectedProduct =
@@ -304,7 +303,7 @@ public class NewSalePanel extends JPanel {
             return;
         }
 
-        // Check if product already exists in invoice
+   
         for (SaleItem item : saleItems) {
 
             if (item.getProduct().getId()
@@ -322,7 +321,7 @@ public class NewSalePanel extends JPanel {
                     return;
                 }
 
-                // Replace old item with updated quantity
+               
                 saleItems.remove(item);
 
                 saleItems.add(
@@ -341,7 +340,7 @@ public class NewSalePanel extends JPanel {
         updateInvoiceTable();
     }
 
-    // UPDATE INVOICE TABLE AND TOTAL
+   
     private void updateInvoiceTable() {
 
         invoiceModel.setRowCount(0);
@@ -380,7 +379,7 @@ public class NewSalePanel extends JPanel {
         );
     }
 
-    // COMPLETE SALE
+   
     private void completeSale() {
 
         if (saleItems.isEmpty()) {
@@ -393,7 +392,7 @@ public class NewSalePanel extends JPanel {
             return;
         }
 
-        // Calculate total from invoice items
+   
         double total = 0;
 
         for (SaleItem item : saleItems) {
@@ -403,8 +402,7 @@ public class NewSalePanel extends JPanel {
         Sale sale = new Sale(
                 0,
                 total,
-                LocalDate.now()
-        );
+                LocalDate.now());
 
         boolean success = saleDAO.addSale(sale, saleItems);
 
@@ -415,14 +413,14 @@ public class NewSalePanel extends JPanel {
                     "Sale completed successfully!"
             );
 
-            // Clear invoice
+   
             saleItems.clear();
 
             updateInvoiceTable();
 
             quantitySpinner.setValue(1);
 
-            // Reload products to get updated stock
+          
             loadProducts();
 
         } else {
@@ -436,7 +434,7 @@ public class NewSalePanel extends JPanel {
         }
     }
 
-    // BUTTON STYLE
+   
     private void styleActionButton(JButton button) {
 
         button.setFont(

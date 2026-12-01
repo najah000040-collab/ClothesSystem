@@ -46,7 +46,7 @@ public class EmployeeFrame extends JFrame {
 
     private SalesHistoryPanel historyPanel;
 
-    public EmployeeFrame(String username) {
+    public EmployeeFrame(String username, String role) {
 
         this.username = username;
 
@@ -163,12 +163,12 @@ public class EmployeeFrame extends JFrame {
             cardLayout.show(contentPanel, "NEW_SALE");
         });
 
-        // SALES HISTORY
+
         historyButton.addActionListener(e -> {
 
             selectMenuButton(historyButton);
 
-            // Load sales from database
+           
             historyPanel.loadSales();
 
             cardLayout.show(contentPanel, "HISTORY");
@@ -243,14 +243,11 @@ public class EmployeeFrame extends JFrame {
 
         footer.setPreferredSize(new Dimension(0, 40));
 
-        JLabel text = new JLabel(
-                "Clothing Store Management System  |  Version 1.0"
-        );
+       
 
-        text.setFont(new Font("Arial", Font.PLAIN, 11));
-        text.setForeground(MUTED);
+        
 
-        footer.add(text);
+    
 
         return footer;
     }
@@ -273,11 +270,11 @@ public class EmployeeFrame extends JFrame {
         }
     }
 
-    // MAIN FOR TESTING
-    public static void main(String[] args) {
+ 
+public static void main(String[] args) {
 
-        java.awt.EventQueue.invokeLater(() -> {
-            new EmployeeFrame("Employee").setVisible(true);
-        });
-    }
+    java.awt.EventQueue.invokeLater(() -> {
+        new EmployeeFrame("Employee", "EMPLOYEE").setVisible(true);
+    });
+}
 }

@@ -34,5 +34,6 @@ com\clothingstore\interfaces\Printable.class
 com\clothingstore\gui\DashboardFrame$2.class
 com\clothingstore\gui\LoginFrame.class
 com\clothingstore\model\Manager.class
+com\clothingstore\gui\SalesFrame$3.class
 com\clothingstore\database\ProductDAO.class
 com\clothingstore\gui\SalesFrame.class

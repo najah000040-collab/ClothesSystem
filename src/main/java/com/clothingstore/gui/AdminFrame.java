@@ -20,9 +20,7 @@ import javax.swing.JOptionPane;
 
 public class AdminFrame extends JFrame {
 
-    // ==============================
-    // COLORS
-    // ==============================
+  
 
     private final Color PRIMARY = new Color(30, 58, 95);
     private final Color PRIMARY_LIGHT = new Color(48, 86, 135);
@@ -33,10 +31,7 @@ public class AdminFrame extends JFrame {
     private final Color BORDER = new Color(225, 230, 238);
     private final Color RED = new Color(190, 65, 65);
 
-    // ==============================
-    // FONTS
-    // ==============================
-
+  
     private final Font TITLE_FONT =
             new Font("Arial", Font.BOLD, 22);
 
@@ -49,19 +44,13 @@ public class AdminFrame extends JFrame {
     private final Font MENU_FONT =
             new Font("Arial", Font.BOLD, 14);
 
-    // ==============================
-    // USER
-    // ==============================
+      private String username;
 
-    private String username;
+    private String role; 
+    public AdminFrame(String username, String role) {
 
-    // ==============================
-    // CONSTRUCTOR
-    // ==============================
-
-    public AdminFrame(String username) {
-
-        this.username = username;
+           this.username = username;
+            this.role = role;
 
         setTitle("Clothing Store - Admin Dashboard");
         setSize(1050, 650);
@@ -273,7 +262,7 @@ public class AdminFrame extends JFrame {
                     reportsButton
             );
 
-            new UsersFrame().setVisible(true);
+            new UsersFrame(role).setVisible(true);
         });
 
         reportsButton.addActionListener(e -> {
@@ -594,7 +583,7 @@ public class AdminFrame extends JFrame {
 
         java.awt.EventQueue.invokeLater(() -> {
 
-            new AdminFrame("Admin").setVisible(true);
+            new AdminFrame("Admin", "ADMIN").setVisible(true);
 
         });
     }

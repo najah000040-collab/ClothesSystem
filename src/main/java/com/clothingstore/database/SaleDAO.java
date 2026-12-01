@@ -11,7 +11,6 @@ import java.util.List;
 
 public class SaleDAO {
 
-    // Add New Sale
     public boolean addSale(Sale sale, List<SaleItem> items) {
 
         String saleSQL =
@@ -32,7 +31,6 @@ public class SaleDAO {
 
                 int saleId;
 
-                // Insert Sale
                 try (PreparedStatement ps = con.prepareStatement(
                         saleSQL, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -51,7 +49,6 @@ public class SaleDAO {
                     }
                 }
 
-                // Insert Sale Items and Update Stock
                 for (SaleItem item : items) {
 
                     if (item.getQuantity() <= 0) {
@@ -85,6 +82,7 @@ public class SaleDAO {
             } catch (SQLException e) {
 
                 con.rollback();
+
                 System.out.println("Sale Error: " + e.getMessage());
                 e.printStackTrace();
 
@@ -103,40 +101,45 @@ public class SaleDAO {
         }
     }
 
-    // Get All Sales
-    public List<Sale> getAllSales() {
+  
 
-        List<Sale> sales = new ArrayList<>();
 
-        String sql =
-                "SELECT id, total, sale_date " +
-                "FROM sales ORDER BY id DESC";
+public List<Sale> getAllSales() {
 
-        try (Connection con = DatabaseManager.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+    List<Sale> sales = new ArrayList<>();
 
-            while (rs.next()) {
+    String sql =
+            "SELECT id, total, sale_date, status " +
+            "FROM sales ORDER BY id DESC";
 
-                Sale sale = new Sale(
-                        rs.getInt("id"),
-                        rs.getDouble("total"),
-                        rs.getDate("sale_date").toLocalDate()
-                );
+    try (Connection con = DatabaseManager.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql);
+         ResultSet rs = ps.executeQuery()) {
 
-                sales.add(sale);
-            }
+        while (rs.next()) {
 
-            System.out.println("Sales Loaded: " + sales.size());
+            Sale sale = new Sale(
+                    rs.getInt("id"),
+                    rs.getDouble("total"),
+                    rs.getDate("sale_date").toLocalDate(),
+                    rs.getString("status")
+            );
 
-        } catch (SQLException e) {
-
-            System.out.println("Get Sales Error: " + e.getMessage());
-            e.printStackTrace();
+            sales.add(sale);
         }
 
-        return sales;
+        System.out.println("Sales Loaded: " + sales.size());
+
+    } catch (SQLException e) {
+
+        System.out.println("Get Sales Error: " + e.getMessage());
+        e.printStackTrace();
     }
+
+    return sales;
+}
+
+
 
     // Get Sale Details
     public List<SaleItem> getSaleDetails(int saleId) {
@@ -185,5 +188,109 @@ public class SaleDAO {
         }
 
         return items;
+    }
+
+    public boolean cancelSale(int saleId) {
+
+        String checkSQL =
+                "SELECT status FROM sales WHERE id = ? FOR UPDATE";
+
+        String itemsSQL =
+                "SELECT product_id, quantity " +
+                "FROM sale_items WHERE sale_id = ?";
+
+        String restoreStockSQL =
+                "UPDATE products SET quantity = quantity + ? WHERE id = ?";
+
+        String cancelSQL =
+                "UPDATE sales SET status = 'Cancelled' " +
+                "WHERE id = ? AND status = 'Completed'";
+
+        try (Connection con = DatabaseManager.getConnection()) {
+
+            con.setAutoCommit(false);
+
+            try {
+
+                try (PreparedStatement ps = con.prepareStatement(checkSQL)) {
+
+                    ps.setInt(1, saleId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        if (!rs.next()) {
+                            throw new SQLException("Sale not found");
+                        }
+
+                        String status = rs.getString("status");
+
+                        if (!"Completed".equals(status)) {
+                            throw new SQLException("Sale is already cancelled");
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(itemsSQL)) {
+
+                    ps.setInt(1, saleId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+
+                        while (rs.next()) {
+
+                            int productId = rs.getInt("product_id");
+                            int quantity = rs.getInt("quantity");
+
+                            try (PreparedStatement stockPS =
+                                    con.prepareStatement(restoreStockSQL)) {
+
+                                stockPS.setInt(1, quantity);
+                                stockPS.setInt(2, productId);
+
+                                if (stockPS.executeUpdate() == 0) {
+                                    throw new SQLException(
+                                            "Product not found: " + productId
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(cancelSQL)) {
+
+                    ps.setInt(1, saleId);
+
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("Could not cancel sale");
+                    }
+                }
+
+                con.commit();
+
+                System.out.println("Sale Cancelled Successfully: " + saleId);
+
+                return true;
+
+            } catch (SQLException e) {
+
+                con.rollback();
+
+                System.out.println("Cancel Sale Error: " + e.getMessage());
+                e.printStackTrace();
+
+                return false;
+
+            } finally {
+                con.setAutoCommit(true);
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println("Database Error: " + e.getMessage());
+            e.printStackTrace();
+
+            return false;
+        }
     }
 }

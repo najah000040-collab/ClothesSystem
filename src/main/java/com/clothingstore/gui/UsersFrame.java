@@ -21,7 +21,11 @@ public class UsersFrame extends JFrame {
     private JButton deleteButton;
     private JButton refreshButton;
 
-    public UsersFrame() {
+    private final boolean isSuperAdmin;
+
+    public UsersFrame(String role) {
+
+        isSuperAdmin = role.equalsIgnoreCase("SUPERADMIN");
 
         setTitle("Users Management");
         setSize(850, 550);
@@ -37,10 +41,10 @@ public class UsersFrame extends JFrame {
         loadUsers();
     }
 
-    // Header
     private JPanel createHeader() {
 
         JPanel panel = new JPanel(new BorderLayout());
+
         panel.setBorder(
                 BorderFactory.createEmptyBorder(20, 20, 10, 20)
         );
@@ -53,10 +57,10 @@ public class UsersFrame extends JFrame {
         return panel;
     }
 
-    // Users Table
     private JPanel createTablePanel() {
 
         JPanel panel = new JPanel(new BorderLayout());
+
         panel.setBorder(
                 BorderFactory.createEmptyBorder(10, 20, 10, 20)
         );
@@ -73,11 +77,11 @@ public class UsersFrame extends JFrame {
         usersTable = new JTable(tableModel);
 
         usersTable.setRowHeight(30);
+
         usersTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
         );
 
-        // Hide ID Column
         usersTable.removeColumn(
                 usersTable.getColumnModel().getColumn(0)
         );
@@ -87,7 +91,6 @@ public class UsersFrame extends JFrame {
         return panel;
     }
 
-    // Buttons
     private JPanel createButtonsPanel() {
 
         JPanel panel = new JPanel(
@@ -98,7 +101,10 @@ public class UsersFrame extends JFrame {
                 BorderFactory.createEmptyBorder(0, 10, 10, 20)
         );
 
-        addButton = new JButton("Add Employee");
+        addButton = new JButton(
+                isSuperAdmin ? "Add User" : "Add Employee"
+        );
+
         editButton = new JButton("Edit");
         deleteButton = new JButton("Delete");
         refreshButton = new JButton("Refresh");
@@ -116,14 +122,24 @@ public class UsersFrame extends JFrame {
         return panel;
     }
 
-    // Load Users
     private void loadUsers() {
 
         tableModel.setRowCount(0);
 
-        String sql =
-                "SELECT id, username, role FROM users " +
-                "ORDER BY role, username";
+        String sql;
+
+        if (isSuperAdmin) {
+
+            sql = "SELECT id, username, role FROM users " +
+                  "WHERE UPPER(role) IN ('ADMIN', 'EMPLOYEE') " +
+                  "ORDER BY role, username";
+
+        } else {
+
+            sql = "SELECT id, username, role FROM users " +
+                  "WHERE UPPER(role) = 'EMPLOYEE' " +
+                  "ORDER BY username";
+        }
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
@@ -144,13 +160,18 @@ public class UsersFrame extends JFrame {
         }
     }
 
-    // Add Employee
     private void addUser() {
 
         JTextField usernameField = new JTextField(15);
         JPasswordField passwordField = new JPasswordField(15);
 
-        JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
+        JComboBox<String> roleBox = new JComboBox<>(
+                isSuperAdmin
+                        ? new String[]{"EMPLOYEE", "ADMIN"}
+                        : new String[]{"EMPLOYEE"}
+        );
+
+        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
 
         panel.add(new JLabel("Username:"));
         panel.add(usernameField);
@@ -158,10 +179,13 @@ public class UsersFrame extends JFrame {
         panel.add(new JLabel("Password:"));
         panel.add(passwordField);
 
+        panel.add(new JLabel("Role:"));
+        panel.add(roleBox);
+
         int result = JOptionPane.showConfirmDialog(
                 this,
                 panel,
-                "Add New Employee",
+                "Add New User",
                 JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE
         );
@@ -171,7 +195,11 @@ public class UsersFrame extends JFrame {
         }
 
         String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword());
+
+        String password =
+                new String(passwordField.getPassword());
+
+        String role = roleBox.getSelectedItem().toString();
 
         if (username.isEmpty() || password.isEmpty()) {
 
@@ -185,19 +213,20 @@ public class UsersFrame extends JFrame {
 
         String sql =
                 "INSERT INTO users (username, password, role) " +
-                "VALUES (?, ?, 'EMPLOYEE')";
+                "VALUES (?, ?, ?)";
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, username);
             ps.setString(2, password);
+            ps.setString(3, role);
 
             ps.executeUpdate();
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Employee added successfully."
+                    "User added successfully."
             );
 
             loadUsers();
@@ -205,14 +234,13 @@ public class UsersFrame extends JFrame {
         } catch (SQLException e) {
 
             showError(
-                    "Could not add employee.\n" +
+                    "Could not add user.\n" +
                     "Check whether the username already exists.\n" +
                     e.getMessage()
             );
         }
     }
 
-    // Edit Employee
     private void editUser() {
 
         int selectedRow = usersTable.getSelectedRow();
@@ -230,16 +258,17 @@ public class UsersFrame extends JFrame {
         int modelRow =
                 usersTable.convertRowIndexToModel(selectedRow);
 
-        int userId = (int) tableModel.getValueAt(modelRow, 0);
+        int userId =
+                (int) tableModel.getValueAt(modelRow, 0);
 
         String role =
                 tableModel.getValueAt(modelRow, 2).toString();
 
-        if (role.equalsIgnoreCase("ADMIN")) {
+        if (role.equalsIgnoreCase("ADMIN") && !isSuperAdmin) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Admin account cannot be edited here."
+                    "Only SuperAdmin can edit Admin accounts."
             );
 
             return;
@@ -265,7 +294,7 @@ public class UsersFrame extends JFrame {
         int result = JOptionPane.showConfirmDialog(
                 this,
                 panel,
-                "Edit Employee",
+                "Edit User",
                 JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE
         );
@@ -275,6 +304,7 @@ public class UsersFrame extends JFrame {
         }
 
         String newUsername = usernameField.getText().trim();
+
         String newPassword =
                 new String(passwordField.getPassword());
 
@@ -292,12 +322,19 @@ public class UsersFrame extends JFrame {
 
         if (newPassword.isEmpty()) {
 
-            sql = "UPDATE users SET username = ? WHERE id = ?";
+            sql = isSuperAdmin
+                    ? "UPDATE users SET username = ? " +
+                      "WHERE id = ? AND UPPER(role) IN ('ADMIN', 'EMPLOYEE')"
+                    : "UPDATE users SET username = ? " +
+                      "WHERE id = ? AND UPPER(role) = 'EMPLOYEE'";
 
         } else {
 
-            sql = "UPDATE users SET username = ?, password = ? " +
-                  "WHERE id = ?";
+            sql = isSuperAdmin
+                    ? "UPDATE users SET username = ?, password = ? " +
+                      "WHERE id = ? AND UPPER(role) IN ('ADMIN', 'EMPLOYEE')"
+                    : "UPDATE users SET username = ?, password = ? " +
+                      "WHERE id = ? AND UPPER(role) = 'EMPLOYEE'";
         }
 
         try (Connection con = DatabaseManager.getConnection();
@@ -315,24 +352,33 @@ public class UsersFrame extends JFrame {
                 ps.setInt(3, userId);
             }
 
-            ps.executeUpdate();
+            int affectedRows = ps.executeUpdate();
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Employee updated successfully."
-            );
+            if (affectedRows > 0) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "User updated successfully."
+                );
+
+            } else {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "User could not be updated."
+                );
+            }
 
             loadUsers();
 
         } catch (SQLException e) {
 
             showError(
-                    "Error updating employee: " + e.getMessage()
+                    "Error updating user: " + e.getMessage()
             );
         }
     }
 
-    // Delete Employee
     private void deleteUser() {
 
         int selectedRow = usersTable.getSelectedRow();
@@ -350,7 +396,8 @@ public class UsersFrame extends JFrame {
         int modelRow =
                 usersTable.convertRowIndexToModel(selectedRow);
 
-        int userId = (int) tableModel.getValueAt(modelRow, 0);
+        int userId =
+                (int) tableModel.getValueAt(modelRow, 0);
 
         String role =
                 tableModel.getValueAt(modelRow, 2).toString();
@@ -358,11 +405,11 @@ public class UsersFrame extends JFrame {
         String username =
                 tableModel.getValueAt(modelRow, 1).toString();
 
-        if (role.equalsIgnoreCase("ADMIN")) {
+        if (role.equalsIgnoreCase("ADMIN") && !isSuperAdmin) {
 
             JOptionPane.showMessageDialog(
                     this,
-                    "Admin account cannot be deleted."
+                    "Only SuperAdmin can delete Admin accounts."
             );
 
             return;
@@ -379,9 +426,11 @@ public class UsersFrame extends JFrame {
             return;
         }
 
-        String sql =
-                "DELETE FROM users WHERE id = ? " +
-                "AND UPPER(role) = 'EMPLOYEE'";
+        String sql = isSuperAdmin
+                ? "DELETE FROM users WHERE id = ? " +
+                  "AND UPPER(role) IN ('ADMIN', 'EMPLOYEE')"
+                : "DELETE FROM users WHERE id = ? " +
+                  "AND UPPER(role) = 'EMPLOYEE'";
 
         try (Connection con = DatabaseManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -394,14 +443,14 @@ public class UsersFrame extends JFrame {
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Employee deleted successfully."
+                        "User deleted successfully."
                 );
 
             } else {
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Employee could not be deleted."
+                        "User could not be deleted."
                 );
             }
 
@@ -410,12 +459,11 @@ public class UsersFrame extends JFrame {
         } catch (SQLException e) {
 
             showError(
-                    "Error deleting employee: " + e.getMessage()
+                    "Error deleting user: " + e.getMessage()
             );
         }
     }
 
-    // Show Error
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
@@ -424,12 +472,5 @@ public class UsersFrame extends JFrame {
                 "Error",
                 JOptionPane.ERROR_MESSAGE
         );
-    }
-
-    public static void main(String[] args) {
-
-        SwingUtilities.invokeLater(() -> {
-            new UsersFrame().setVisible(true);
-        });
     }
 }

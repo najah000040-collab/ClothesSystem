@@ -1,3 +1,4 @@
+CREATE DATABASE IF NOT EXISTS clothing_store_db;
 
 USE clothing_store_db;
 
@@ -6,28 +7,29 @@ CREATE TABLE users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL,
     role VARCHAR(20) NOT NULL
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE products (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     price DOUBLE NOT NULL,
     quantity INT NOT NULL
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE customers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     phone VARCHAR(20)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE sales (
     id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT,
     total DOUBLE NOT NULL,
     sale_date DATE,
+    status VARCHAR(20) NOT NULL DEFAULT 'Completed',
     FOREIGN KEY (customer_id) REFERENCES customers(id)
-);
+) ENGINE=InnoDB;
 
 CREATE TABLE sale_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -36,4 +38,4 @@ CREATE TABLE sale_items (
     quantity INT NOT NULL,
     FOREIGN KEY (sale_id) REFERENCES sales(id),
     FOREIGN KEY (product_id) REFERENCES products(id)
-);
+) ENGINE=InnoDB;

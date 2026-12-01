@@ -7,6 +7,7 @@ import com.clothingstore.model.SaleItem;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +26,7 @@ public class SalesFrame extends JFrame {
     private DefaultTableModel detailsModel;
 
     private JButton viewInvoiceButton;
+    private JButton cancelSaleButton;
 
     public SalesFrame() {
 
@@ -150,7 +152,12 @@ public class SalesFrame extends JFrame {
         // Sales Table
 
         salesModel = new DefaultTableModel(
-                new String[]{"Sale ID", "Date", "Total"}, 0
+                new String[]{
+                    "Sale ID",
+                    "Date",
+                    "Total",
+                    "Status"
+                }, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -161,6 +168,10 @@ public class SalesFrame extends JFrame {
         salesTable = new JTable(salesModel);
 
         salesTable.setRowHeight(28);
+
+        // Apply Status Colors
+        setStatusColors();
+
         salesTable.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
         );
@@ -185,6 +196,8 @@ public class SalesFrame extends JFrame {
 
         detailsTable.setRowHeight(28);
 
+        // History Panel
+
         JPanel historyPanel = new JPanel(new BorderLayout(5, 5));
 
         JLabel historyTitle = new JLabel("Sales History");
@@ -199,6 +212,8 @@ public class SalesFrame extends JFrame {
                 new JScrollPane(salesTable),
                 BorderLayout.CENTER
         );
+
+        // Details Panel
 
         JPanel detailsPanel = new JPanel(new BorderLayout(5, 5));
 
@@ -215,6 +230,8 @@ public class SalesFrame extends JFrame {
                 BorderLayout.CENTER
         );
 
+        // Split Pane
+
         JSplitPane splitPane = new JSplitPane(
                 JSplitPane.VERTICAL_SPLIT,
                 historyPanel,
@@ -227,13 +244,17 @@ public class SalesFrame extends JFrame {
 
         viewInvoiceButton = new JButton("View Invoice");
 
+        cancelSaleButton = new JButton("Cancel Sale");
+
         viewInvoiceButton.setEnabled(false);
+        cancelSaleButton.setEnabled(false);
 
         JPanel bottomPanel = new JPanel(
                 new FlowLayout(FlowLayout.RIGHT)
         );
 
         bottomPanel.add(viewInvoiceButton);
+        bottomPanel.add(cancelSaleButton);
 
         panel.add(splitPane, BorderLayout.CENTER);
         panel.add(bottomPanel, BorderLayout.SOUTH);
@@ -246,15 +267,63 @@ public class SalesFrame extends JFrame {
 
                 showSaleDetails();
 
-                viewInvoiceButton.setEnabled(
-                        salesTable.getSelectedRow() != -1
-                );
+                updateButtons();
             }
         });
 
         viewInvoiceButton.addActionListener(e -> showInvoice());
 
+        cancelSaleButton.addActionListener(e -> cancelSelectedSale());
+
         return panel;
+    }
+
+    // ================= STATUS COLORS =================
+
+    private void setStatusColors() {
+
+        salesTable.getColumnModel().getColumn(3).setCellRenderer(
+                new DefaultTableCellRenderer() {
+
+            @Override
+            public Component getTableCellRendererComponent(
+                    JTable table,
+                    Object value,
+                    boolean isSelected,
+                    boolean hasFocus,
+                    int row,
+                    int column) {
+
+                Component component = super.getTableCellRendererComponent(
+                        table,
+                        value,
+                        isSelected,
+                        hasFocus,
+                        row,
+                        column
+                );
+
+                if (!isSelected) {
+
+                    if ("Completed".equalsIgnoreCase(String.valueOf(value))) {
+
+                        component.setForeground(new Color(0, 128, 0));
+
+                    } else if ("Cancelled".equalsIgnoreCase(String.valueOf(value))) {
+
+                        component.setForeground(Color.RED);
+
+                    } else {
+
+                        component.setForeground(Color.BLACK);
+                    }
+                }
+
+                setHorizontalAlignment(SwingConstants.CENTER);
+
+                return component;
+            }
+        });
     }
 
     // ================= LOAD SALES =================
@@ -265,29 +334,128 @@ public class SalesFrame extends JFrame {
         detailsModel.setRowCount(0);
 
         viewInvoiceButton.setEnabled(false);
+        cancelSaleButton.setEnabled(false);
 
         List<Sale> sales = saleDAO.getAllSales();
 
         double totalSales = 0;
+        int completedInvoices = 0;
 
         for (Sale sale : sales) {
-
-            totalSales += sale.getTotal();
 
             salesModel.addRow(new Object[]{
                 sale.getId(),
                 sale.getDate(),
-                String.format(Locale.US, "%.2f", sale.getTotal())
+                String.format(Locale.US, "%.2f", sale.getTotal()),
+                sale.getStatus()
             });
+
+            if ("Completed".equalsIgnoreCase(sale.getStatus())) {
+
+                totalSales += sale.getTotal();
+                completedInvoices++;
+            }
         }
 
         totalSalesLabel.setText(
-        String.format(Locale.US, "%.2f", totalSales)
+                String.format(Locale.US, "%.2f", totalSales)
         );
 
         totalInvoicesLabel.setText(
-                String.valueOf(sales.size())
+                String.valueOf(completedInvoices)
         );
+    }
+
+    // ================= UPDATE BUTTONS =================
+
+    private void updateButtons() {
+
+        int row = salesTable.getSelectedRow();
+
+        if (row == -1) {
+
+            viewInvoiceButton.setEnabled(false);
+            cancelSaleButton.setEnabled(false);
+
+            return;
+        }
+
+        row = salesTable.convertRowIndexToModel(row);
+
+        String status = salesModel.getValueAt(row, 3).toString();
+
+        viewInvoiceButton.setEnabled(true);
+
+        cancelSaleButton.setEnabled(
+                "Completed".equalsIgnoreCase(status)
+        );
+    }
+
+    // ================= CANCEL SALE =================
+
+    private void cancelSelectedSale() {
+
+        int row = salesTable.getSelectedRow();
+
+        if (row == -1) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Please select a sale first."
+            );
+
+            return;
+        }
+
+        row = salesTable.convertRowIndexToModel(row);
+
+        int saleId = (int) salesModel.getValueAt(row, 0);
+
+        String status = salesModel.getValueAt(row, 3).toString();
+
+        if (!"Completed".equalsIgnoreCase(status)) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "This sale is already cancelled."
+            );
+
+            return;
+        }
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to cancel Sale No. "
+                + saleId + "?\nProduct quantities will be restored.",
+                "Confirm Cancellation",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (choice != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        boolean success = saleDAO.cancelSale(saleId);
+
+        if (success) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Sale cancelled successfully.\nStock has been restored."
+            );
+
+            loadSales();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not cancel the sale.\nPlease check the database.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     // ================= SALE DETAILS =================
@@ -326,10 +494,12 @@ public class SalesFrame extends JFrame {
         int row = salesTable.getSelectedRow();
 
         if (row == -1) {
+
             JOptionPane.showMessageDialog(
                     this,
                     "Please select a sale first."
             );
+
             return;
         }
 
@@ -344,6 +514,7 @@ public class SalesFrame extends JFrame {
         for (Sale sale : sales) {
 
             if (sale.getId() == saleId) {
+
                 selectedSale = sale;
                 break;
             }
@@ -366,6 +537,10 @@ public class SalesFrame extends JFrame {
                 .append(selectedSale.getDate())
                 .append("\n");
 
+        invoice.append("Status: ")
+                .append(selectedSale.getStatus())
+                .append("\n");
+
         invoice.append("--------------------------------\n");
 
         List<SaleItem> items = saleDAO.getSaleDetails(saleId);
@@ -385,7 +560,11 @@ public class SalesFrame extends JFrame {
         invoice.append("--------------------------------\n");
 
         invoice.append("TOTAL: ")
-                .append(selectedSale.getTotal())
+                .append(String.format(
+                        Locale.US,
+                        "%.2f",
+                        selectedSale.getTotal()
+                ))
                 .append("\n");
 
         JTextArea textArea = new JTextArea(invoice.toString());
@@ -404,7 +583,7 @@ public class SalesFrame extends JFrame {
         );
     }
 
-    // ================= MAIN =================
+
 
     public static void main(String[] args) {
 

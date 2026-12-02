@@ -1,0 +1,60 @@
+-J-Duser.language=
+-J-Duser.country=
+@options
+@packages
+@argfile
+--no-fonts
+-classpath
+'C:/Users/dell/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar;C:/Users/dell/.m2/repository/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar'
+-encoding
+'UTF-8'
+-protected
+--release
+26
+-sourcepath
+'C:/Users/dell/Documents/ClothingStoreManagementSystem/src/main/java'
+-author
+-bottom
+'Copyright &#169; 2026. All rights reserved.'
+-charset
+'UTF-8'
+-d
+'C:/Users/dell/Documents/ClothingStoreManagementSystem/target/reports/apidocs'
+-docencoding
+'UTF-8'
+-doctitle
+'ClothingStoreManagementSystem 1.0-SNAPSHOT API'
+-use
+-version
+-windowtitle
+'ClothingStoreManagementSystem 1.0-SNAPSHOT API'
+com.clothingstore.database
+com.clothingstore.gui
+com.clothingstore.interfaces
+com.clothingstore.model
+util
+'C:/Users/dell/Documents/ClothingStoreManagementSystem/src/main/java/ClothingStoreManagementSystem.java'
+C:\Users\dell\.m2\repository\com\mysql\mysql-connector-j\9.7.0\mysql-connector-j-9.7.0.jar = 1795825218061
+C:\Users\dell\.m2\repository\com\google\protobuf\protobuf-java\4.31.1\protobuf-java-4.31.1.jar = 1795825219823
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java\ClothingStoreManagementSystem.java = 1796211102285
+C:\Users\dell\Documents\ClothingStoreManagementSystem\src\main\java = 1795888089175
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\allclasses-index.html = 1796211237340
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\allpackages-index.html = 1796211237343
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\ClothingStoreManagementSystem.html = 1796211236257
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\element-list = 1796211236886
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\help-doc.html = 1796211237392
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\index-all.html = 1796211237377
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\index.html = 1796211237303
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\javadoc.bat = 1796211123427
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\member-search-index.js = 1796211237350
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\module-search-index.js = 1796211237344
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\overview-summary.html = 1796211237385
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\overview-tree.html = 1796211237298
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\package-search-index.js = 1796211237347
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\package-summary.html = 1796211236896
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\package-tree.html = 1796211236903
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\package-use.html = 1796211237200
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\search.html = 1796211237381
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\serialized-form.html = 1796211237051
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\tag-search-index.js = 1796211237352
+C:\Users\dell\Documents\ClothingStoreManagementSystem\target\reports\apidocs\type-search-index.js = 1796211237348

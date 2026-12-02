@@ -82,7 +82,7 @@ public class EmployeeFrame extends JFrame {
         cardLayout.show(contentPanel, "NEW_SALE");
     }
 
-    // HEADER
+
     private JPanel createHeader() {
 
         JPanel header = new JPanel(new BorderLayout());
@@ -108,7 +108,7 @@ public class EmployeeFrame extends JFrame {
         return header;
     }
 
-    // SIDEBAR
+
     private JPanel createSidebar() {
 
         JPanel sidebar = new JPanel(new BorderLayout());
@@ -155,7 +155,7 @@ public class EmployeeFrame extends JFrame {
 
         logoutPanel.add(logoutButton, BorderLayout.CENTER);
 
-        // NEW SALE
+
         newSaleButton.addActionListener(e -> {
 
             selectMenuButton(newSaleButton);
@@ -182,7 +182,7 @@ public class EmployeeFrame extends JFrame {
         return sidebar;
     }
 
-    // SELECT MENU BUTTON
+
     private void selectMenuButton(JButton selectedButton) {
 
         newSaleButton.setBackground(WHITE);
@@ -195,7 +195,7 @@ public class EmployeeFrame extends JFrame {
         selectedButton.setForeground(WHITE);
     }
 
-    // MENU BUTTON
+
     private JButton createMenuButton(String text, boolean selected) {
 
         JButton button = new JButton(text);
@@ -226,7 +226,7 @@ public class EmployeeFrame extends JFrame {
         return button;
     }
 
-    // FOOTER
+
     private JPanel createFooter() {
 
         JPanel footer = new JPanel(
@@ -252,7 +252,7 @@ public class EmployeeFrame extends JFrame {
         return footer;
     }
 
-    // LOGOUT
+ 
     private void logout() {
 
         int choice = javax.swing.JOptionPane.showConfirmDialog(

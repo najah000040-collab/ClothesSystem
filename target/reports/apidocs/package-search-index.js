@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"com.clothingstore.database"},{"l":"com.clothingstore.gui"},{"l":"com.clothingstore.interfaces"},{"l":"com.clothingstore.model"},{"l":"util"}];updateSearchResults();

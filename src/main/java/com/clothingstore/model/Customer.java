@@ -1,6 +1,16 @@
 
 package com.clothingstore.model;
 
+
+/**
+ * Represents a customer in the Clothing Store Management System.
+ *
+ * Stores the customer's ID, name, and phone number.
+ *
+ * @author Najah
+
+ */
+
 public class Customer {
 
     private int id;

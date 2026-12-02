@@ -25,8 +25,11 @@ import javax.swing.SwingUtilities;
 
 
 /**
+ * Provides the login interface for the Clothing Store Management System.
+ * Allows users to enter their credentials and access the system
+ * according to their assigned roles.
  *
- * @author dell
+ * @author Najah
  */
 public class LoginFrame extends javax.swing.JFrame {
     
@@ -37,7 +40,15 @@ public class LoginFrame extends javax.swing.JFrame {
     private JButton loginButton;
 
 
-    // CONSTRUCTOR
+   
+    
+    
+    /**
+     * CONSTRUCTOR
+     * Creates and initializes the login window.
+     * Sets up the window settings, login panel, input fields,
+     * and login button.
+     */
 
     public LoginFrame() {
 
@@ -136,7 +147,11 @@ public class LoginFrame extends javax.swing.JFrame {
     }
 
 
-    // LOGIN METHOD
+      /**
+     * Validates the entered login credentials and authenticates
+     * the user through the database.
+     * Opens the appropriate interface depending on the user's role.
+     */
 
     private void login() {
 
@@ -245,7 +260,11 @@ public class LoginFrame extends javax.swing.JFrame {
     
     
     
-    
+   /**
+     * Starts the application and displays the login window.
+     *
+     * @param args command-line arguments
+     */ 
    public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {

@@ -9,8 +9,25 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Handles database operations related to sales and sale items.
+ * Provides methods to create sales, retrieve sales information,
+ * retrieve sale details, and cancel sales.
+ *
+ * @author Najah
+ 
+ */
 public class SaleDAO {
 
+    /**
+     * Adds a new sale to the database and updates product stock.
+     * Uses a database transaction to ensure that all operations
+     * are completed successfully or rolled back.
+     *
+     * @param sale the sale information to be stored
+     * @param items the list of products and quantities included in the sale
+     * @return true if the sale was added successfully, false otherwise
+     */
     public boolean addSale(Sale sale, List<SaleItem> items) {
 
         String saleSQL =
@@ -101,47 +118,54 @@ public class SaleDAO {
         }
     }
 
-  
+    /**
+     * Retrieves all sales from the database, ordered by their IDs
+     * in descending order.
+     *
+     * @return a list containing all sales
+     */
+    public List<Sale> getAllSales() {
 
+        List<Sale> sales = new ArrayList<>();
 
-public List<Sale> getAllSales() {
+        String sql =
+                "SELECT id, total, sale_date, status " +
+                "FROM sales ORDER BY id DESC";
 
-    List<Sale> sales = new ArrayList<>();
+        try (Connection con = DatabaseManager.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
 
-    String sql =
-            "SELECT id, total, sale_date, status " +
-            "FROM sales ORDER BY id DESC";
+            while (rs.next()) {
 
-    try (Connection con = DatabaseManager.getConnection();
-         PreparedStatement ps = con.prepareStatement(sql);
-         ResultSet rs = ps.executeQuery()) {
+                Sale sale = new Sale(
+                        rs.getInt("id"),
+                        rs.getDouble("total"),
+                        rs.getDate("sale_date").toLocalDate(),
+                        rs.getString("status")
+                );
 
-        while (rs.next()) {
+                sales.add(sale);
+            }
 
-            Sale sale = new Sale(
-                    rs.getInt("id"),
-                    rs.getDouble("total"),
-                    rs.getDate("sale_date").toLocalDate(),
-                    rs.getString("status")
-            );
+            System.out.println("Sales Loaded: " + sales.size());
 
-            sales.add(sale);
+        } catch (SQLException e) {
+
+            System.out.println("Get Sales Error: " + e.getMessage());
+            e.printStackTrace();
         }
 
-        System.out.println("Sales Loaded: " + sales.size());
-
-    } catch (SQLException e) {
-
-        System.out.println("Get Sales Error: " + e.getMessage());
-        e.printStackTrace();
+        return sales;
     }
 
-    return sales;
-}
-
-
-
-    // Get Sale Details
+    /**
+     * Retrieves the details of a specific sale, including
+     * the products and quantities associated with it.
+     *
+     * @param saleId the ID of the sale whose details are requested
+     * @return a list of sale items belonging to the specified sale
+     */
     public List<SaleItem> getSaleDetails(int saleId) {
 
         List<SaleItem> items = new ArrayList<>();
@@ -190,6 +214,16 @@ public List<Sale> getAllSales() {
         return items;
     }
 
+    /**
+     * Cancels a completed sale and restores the quantities
+     * of its products to the inventory.
+     * Uses a database transaction to ensure that all changes
+     * are completed successfully or rolled back.
+     *
+     * @param saleId the ID of the sale to be cancelled
+     * @return true if the sale was cancelled successfully,
+     *         false otherwise
+     */
     public boolean cancelSale(int saleId) {
 
         String checkSQL =
